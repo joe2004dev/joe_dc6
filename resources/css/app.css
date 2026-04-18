@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Sora:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --brand-950: #0f172a;
+        --brand-900: #14213d;
+        --brand-700: #1d4ed8;
+        --accent: #f59e0b;
+        --surface: #f8fafc;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: 'Space Grotesk', sans-serif;
+        background:
+            radial-gradient(circle at top, rgba(37, 99, 235, 0.14), transparent 28%),
+            linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+        color: #0f172a;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: 'Sora', sans-serif;
+    }
+}
+
+@layer components {
+    .container-shell {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    .panel {
+        @apply rounded-3xl border border-slate-200/70 bg-white shadow-[0_20px_45px_-25px_rgba(15,23,42,0.18)];
+    }
+}
