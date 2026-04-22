@@ -28,6 +28,13 @@ class DatabaseSeeder extends Seeder
             'role' => 'customer',
         ]);
 
+        User::factory()->create([
+            'name' => 'Operations Staff',
+            'email' => 'staff@gmail.com',
+            'phone' => '09175556666',
+            'role' => 'staff',
+        ]);
+
         $categories = collect([
             ['name' => 'Engine Parts', 'icon' => 'Cog', 'tagline' => 'Pistons, filters, gaskets, and more', 'image_url' => 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80'],
             ['name' => 'Brake System', 'icon' => 'Disc', 'tagline' => 'Pads, rotors, calipers, and fluid', 'image_url' => 'https://images.unsplash.com/photo-1613214149922-f1809c99b414?auto=format&fit=crop&w=900&q=80'],

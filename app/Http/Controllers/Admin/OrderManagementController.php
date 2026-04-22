@@ -39,7 +39,7 @@ class OrderManagementController extends Controller
 
     public function show(Order $order): Response
     {
-        $order->load('items.product', 'user');
+        $order->load('items.product', 'user', 'statusHistories.actor');
 
         return Inertia::render('Admin/Orders/Show', [
             'order' => [
@@ -62,6 +62,9 @@ class OrderManagementController extends Controller
                 'shipping_fee' => $order->shipping_fee,
                 'total_amount' => $order->total_amount,
                 'created_at' => $order->created_at->format('M d, Y h:i A'),
+                'invoice_url' => route('orders.invoice.show', $order),
+                'invoice_pdf_url' => route('orders.invoice.download', $order),
+                'qr_code_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' . urlencode(route('orders.show', $order)),
                 'items' => $order->items->map(fn ($item) => [
                     'id' => $item->id,
                     'product_name' => $item->product_name,
@@ -70,6 +73,14 @@ class OrderManagementController extends Controller
                     'unit_price' => $item->unit_price,
                     'line_total' => $item->line_total,
                     'image' => $item->product?->image_src,
+                ]),
+                'status_history' => $order->statusHistories->map(fn ($history) => [
+                    'id' => $history->id,
+                    'from_status' => $history->from_status,
+                    'to_status' => $history->to_status,
+                    'changed_by' => $history->actor?->name ?? 'System',
+                    'notes' => $history->notes,
+                    'changed_at' => $history->created_at->format('M d, Y h:i A'),
                 ]),
             ],
             'statuses' => ['pending', 'paid', 'shipped', 'completed'],

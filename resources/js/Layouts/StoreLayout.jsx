@@ -43,7 +43,7 @@ export default function StoreLayout({ children }) {
                                 >
                                     My Orders
                                 </Link>
-                                {auth.user.role === 'admin' && (
+                                {auth.user.can_access_admin && (
                                     <Link
                                         href={route('admin.dashboard')}
                                         className="rounded-2xl border border-blue-200 px-4 py-3 text-sm font-medium text-blue-700"

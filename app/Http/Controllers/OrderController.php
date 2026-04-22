@@ -33,9 +33,9 @@ class OrderController extends Controller
 
     public function show(Request $request, Order $order): Response
     {
-        abort_unless($order->user_id === $request->user()->id || $request->user()->isAdmin(), 403);
+        abort_unless($order->user_id === $request->user()->id || $request->user()->canAccessAdminPanel(), 403);
 
-        $order->load('items.product');
+        $order->load('items.product', 'statusHistories.actor');
 
         return Inertia::render('Orders/Show', [
             'order' => [
@@ -56,6 +56,9 @@ class OrderController extends Controller
                     $order->postal_code,
                 ])->filter()->implode(', '),
                 'placed_at' => optional($order->placed_at)->format('M d, Y h:i A'),
+                'invoice_url' => route('orders.invoice.show', $order),
+                'invoice_pdf_url' => route('orders.invoice.download', $order),
+                'qr_code_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' . urlencode(route('orders.show', $order)),
                 'items' => $order->items->map(fn ($item) => [
                     'id' => $item->id,
                     'product_name' => $item->product_name,
@@ -64,6 +67,14 @@ class OrderController extends Controller
                     'unit_price' => $item->unit_price,
                     'line_total' => $item->line_total,
                     'image' => $item->product?->image_src,
+                ]),
+                'status_history' => $order->statusHistories->map(fn ($history) => [
+                    'id' => $history->id,
+                    'from_status' => $history->from_status,
+                    'to_status' => $history->to_status,
+                    'changed_by' => $history->actor?->name ?? 'System',
+                    'notes' => $history->notes,
+                    'changed_at' => $history->created_at->format('M d, Y h:i A'),
                 ]),
             ],
         ]);

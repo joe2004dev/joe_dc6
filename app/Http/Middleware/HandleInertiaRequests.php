@@ -30,18 +30,30 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'email_verified_at' => $user->email_verified_at,
+                    'role' => $user->role,
+                    'role_label' => $user->roleLabel(),
+                    'permissions' => $user->permissions(),
+                    'can_access_admin' => $user->canAccessAdminPanel(),
+                ] : null,
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'cartCount' => fn () => $request->user()
+            'cartCount' => fn () => $user
                 ? Cart::query()
-                    ->where('user_id', $request->user()->id)
+                    ->where('user_id', $user->id)
                     ->whereNull('checked_out_at')
                     ->withCount('items')
                     ->first()?->items_count ?? 0

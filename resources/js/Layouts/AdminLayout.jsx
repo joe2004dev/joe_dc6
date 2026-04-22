@@ -2,15 +2,37 @@ import FlashBanner from '@/Components/FlashBanner';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Link, usePage } from '@inertiajs/react';
 
-const navigation = [
-    { label: 'Dashboard', route: 'admin.dashboard' },
-    { label: 'Products', route: 'admin.products.index' },
-    { label: 'Orders', route: 'admin.orders.index' },
-    { label: 'Storefront', route: 'home' },
-];
-
 export default function AdminLayout({ title, children }) {
     const { auth } = usePage().props;
+    const permissions = auth.user?.permissions ?? [];
+    const navigation = [
+        {
+            label: 'Dashboard',
+            route: 'admin.dashboard',
+            visible: permissions.includes('view_reports'),
+        },
+        {
+            label: 'Products',
+            route: 'admin.products.index',
+            visible: permissions.includes('manage_products'),
+        },
+        {
+            label: 'Orders',
+            route: 'admin.orders.index',
+            visible: permissions.includes('manage_orders'),
+        },
+        {
+            label: 'Reports',
+            route: 'admin.reports.index',
+            visible: permissions.includes('view_reports'),
+        },
+        {
+            label: 'Users',
+            route: 'admin.users.index',
+            visible: permissions.includes('manage_users'),
+        },
+        { label: 'Storefront', route: 'home', visible: true },
+    ].filter((item) => item.visible);
 
     return (
         <div className="min-h-screen bg-slate-100">
@@ -35,6 +57,9 @@ export default function AdminLayout({ title, children }) {
                     <div className="mt-12 rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-slate-300">
                         <p className="font-semibold text-white">{auth.user?.name}</p>
                         <p className="mt-1">{auth.user?.email}</p>
+                        <p className="mt-2 text-xs uppercase tracking-[0.25em] text-slate-400">
+                            {auth.user?.role_label}
+                        </p>
                         <Link
                             href={route('logout')}
                             method="post"

@@ -1,6 +1,6 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import { formatCurrency, statusClasses } from '@/lib/format';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function AdminOrderShow({ order, statuses }) {
     const { data, setData, patch, processing } = useForm({
@@ -85,6 +85,57 @@ export default function AdminOrderShow({ order, statuses }) {
                                 <span>Total</span>
                                 <span>{formatCurrency(order.total_amount)}</span>
                             </div>
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap gap-3">
+                            <a
+                                href={order.invoice_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"
+                            >
+                                View Invoice
+                            </a>
+                            <a
+                                href={order.invoice_pdf_url}
+                                className="rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white"
+                            >
+                                Download PDF
+                            </a>
+                        </div>
+
+                        <div className="mt-6 rounded-3xl border border-slate-200 p-4">
+                            <p className="text-xs uppercase tracking-[0.25em] text-slate-400">
+                                Bonus QR Code
+                            </p>
+                            <img src={order.qr_code_url} alt="Order QR Code" className="mt-4 h-40 w-40 rounded-3xl border border-slate-100 p-2" />
+                        </div>
+                    </div>
+
+                    <div className="panel p-8">
+                        <div className="flex items-center justify-between">
+                            <h3 className="font-['Sora'] text-2xl font-bold text-slate-900">
+                                Status Timeline
+                            </h3>
+                            <Link href={route('admin.orders.index')} className="text-sm font-medium text-blue-700">
+                                Back to orders
+                            </Link>
+                        </div>
+
+                        <div className="mt-6 space-y-4">
+                            {order.status_history.map((entry) => (
+                                <div key={entry.id} className="rounded-2xl border border-slate-200 p-4">
+                                    <p className="font-semibold text-slate-900">
+                                        {(entry.from_status ?? 'created').toUpperCase()} to {entry.to_status.toUpperCase()}
+                                    </p>
+                                    <p className="mt-2 text-sm text-slate-500">
+                                        {entry.changed_by} on {entry.changed_at}
+                                    </p>
+                                    {entry.notes && (
+                                        <p className="mt-2 text-sm text-slate-500">{entry.notes}</p>
+                                    )}
+                                </div>
+                            ))}
                         </div>
                     </div>
 
